@@ -1,0 +1,31 @@
+test_name: Validar fluxo de tarefas por usuario
+
+marks:
+  - parametrize:
+      key: todo_id
+      vals:
+        - 1
+        - 5
+        - 15
+
+stages:
+  - name: Buscar tarefa específica
+    request:
+      url: https://jsonplaceholder.typicode.com/todos/{todo_id}
+      method: GET
+    response:
+      status_code: 200
+      save:
+        json:
+          id_do_usuario: userId
+
+  - name: Buscar tarefas do usuário
+    request:
+      url: https://jsonplaceholder.typicode.com/todos
+      method: GET
+      params:
+        userId: "{id_do_usuario}"
+    response:
+      status_code: 200
+      verify_response_with:
+        function: utils:validar_lista_tarefas
